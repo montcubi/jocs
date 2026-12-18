@@ -60,6 +60,92 @@
         .toggle-checkbox:checked + .toggle-label {
             background-color: #68D391;
         }
+
+        #ball-display {
+            width: min(16rem, 100%);
+            height: auto;
+            aspect-ratio: 1;
+        }
+        #final-word {
+            max-width: 90%;
+            overflow-wrap: anywhere;
+        }
+
+        @media (min-width: 960px) and (min-aspect-ratio: 4/3) {
+            body:has(#host-screen:not(.hidden)) > header {
+                margin-bottom: 0.75rem;
+            }
+            body:has(#host-screen:not(.hidden)) > header h1 {
+                font-size: clamp(2.25rem, 5.6vh, 3.75rem);
+            }
+            #host-screen {
+                max-width: 110rem;
+            }
+            #host-screen .host-panel {
+                padding: clamp(1rem, 2.5vh, 2rem) clamp(1rem, 2vw, 2rem);
+            }
+            .host-panel > h2 {
+                margin-bottom: clamp(0.75rem, 2vh, 1.5rem);
+            }
+            .host-layout {
+                display: grid;
+                grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+                grid-template-areas: "ball history" "controls history";
+                gap: 1rem clamp(1rem, 3vw, 3rem);
+                align-items: start;
+            }
+            #ball-display {
+                grid-area: ball;
+                width: min(100%, clamp(15rem, 51vh, 38rem));
+                margin-bottom: 0;
+            }
+            #spinner-emoji, #final-emoji {
+                font-size: clamp(5rem, 20vh, 15rem);
+                line-height: 1.15;
+            }
+            #final-word {
+                font-size: clamp(2.25rem, 6vh, 5rem);
+            }
+            #host-screen .host-controls {
+                grid-area: controls;
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                margin-bottom: 0;
+            }
+            #draw-btn {
+                width: auto;
+            }
+            .host-history {
+                grid-area: history;
+                align-self: stretch;
+                min-width: 0;
+            }
+            .host-history h3 {
+                font-size: clamp(1rem, 1.6vw, 1.65rem);
+            }
+            #history-container {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+                max-height: 51vh;
+                gap: clamp(0.25rem, 0.6vh, 0.5rem);
+                align-content: start;
+            }
+            #history-container > div {
+                min-width: 0;
+                padding: 0.125rem 0.5rem;
+                border-radius: 0.65rem;
+            }
+            #history-container > div > span:last-child {
+                font-size: clamp(0.85rem, 1.1vw, 1.25rem);
+                line-height: 1.15;
+                text-align: left;
+            }
+            #history-container > div > span:first-child {
+                font-size: clamp(1.25rem, 2.5vh, 1.75rem);
+                line-height: 1.15;
+            }
+        }
     </style>
 </head>
 <body class="text-gray-800 min-h-screen flex flex-col items-center justify-start p-2 md:p-4 overflow-x-hidden">
@@ -121,59 +207,61 @@
 
     <!-- Mode Mestre: El Bombo -->
     <div id="host-screen" class="hidden w-full max-w-2xl z-10 flex flex-col items-center">
-        <div class="bg-white/95 p-4 md:p-8 rounded-3xl shadow-2xl w-full text-center border-8 border-double border-red-600 relative">
+        <div class="host-panel bg-white/95 p-4 md:p-8 rounded-3xl shadow-2xl w-full text-center border-8 border-double border-red-600 relative">
             <!-- Garlandes decoratives -->
             <div class="absolute -top-3 left-10 text-3xl">🔔</div>
             <div class="absolute -top-3 right-10 text-3xl">🔔</div>
 
             <h2 class="text-4xl text-green-800 font-bold mb-6 christmas-font">El Bombo Màgic</h2>
-            
-            <!-- Zona de la bola actual -->
-            <div id="ball-display" class="mb-8 relative h-64 w-64 mx-auto bg-gradient-to-b from-gray-100 to-gray-200 rounded-full border-8 border-gray-300 shadow-inner flex items-center justify-center overflow-hidden">
-                
-                <!-- Text inicial -->
-                <span id="placeholder-text" class="text-gray-400 text-lg italic px-8">Preparat per girar!</span>
-                
-                <!-- Contingut animat -->
-                <div id="spinning-content" class="hidden flex-col items-center justify-center w-full h-full">
-                    <span id="spinner-emoji" class="text-9xl filter drop-shadow-lg transform transition-transform"></span>
-                </div>
 
-                <!-- Resultat Final -->
-                <div id="final-result" class="hidden flex-col items-center justify-center absolute inset-0 bg-white pop-in">
-                    <span id="final-emoji" class="text-9xl mb-2 drop-shadow-xl"></span>
-                    <span id="final-word" class="text-3xl font-bold text-red-600 christmas-font px-2 leading-tight"></span>
-                </div>
-            </div>
+            <div class="host-layout">
+                <!-- Zona de la bola actual -->
+                <div id="ball-display" class="mb-8 relative mx-auto bg-gradient-to-b from-gray-100 to-gray-200 rounded-full border-8 border-gray-300 shadow-inner flex items-center justify-center overflow-hidden">
 
-            <!-- Controls Principals -->
-            <div class="flex flex-col gap-4 items-center mb-8">
-                <button onclick="drawBall()" id="draw-btn" class="w-full max-w-xs bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold py-4 px-8 rounded-2xl shadow-xl text-2xl transition transform active:scale-95 border-b-4 border-red-900 flex items-center justify-center gap-3">
-                    <span class="text-3xl">🎲</span> Girar Bombo
-                </button>
+                    <!-- Text inicial -->
+                    <span id="placeholder-text" class="text-gray-400 text-lg italic px-8">Preparat per girar!</span>
 
-                <!-- Controls Auto -->
-                <div class="flex items-center gap-3 bg-gray-100 p-2 rounded-lg">
-                    <span class="text-sm font-bold text-gray-600">Mode Auto:</span>
-                    <div class="relative inline-block w-12 h-6 align-middle select-none transition duration-200 ease-in">
-                        <input type="checkbox" name="toggle" id="auto-toggle" aria-label="Mode automàtic" onchange="toggleAutoMode()" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer border-gray-300"/>
-                        <label for="auto-toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                    <!-- Contingut animat -->
+                    <div id="spinning-content" class="hidden flex-col items-center justify-center w-full h-full">
+                        <span id="spinner-emoji" class="text-9xl filter drop-shadow-lg transform transition-transform"></span>
                     </div>
-                    <span id="auto-status" class="text-xs text-gray-500 font-mono">OFF</span>
+
+                    <!-- Resultat Final -->
+                    <div id="final-result" class="hidden flex-col items-center justify-center absolute inset-0 bg-white pop-in">
+                        <span id="final-emoji" class="text-9xl mb-2 drop-shadow-xl"></span>
+                        <span id="final-word" class="text-3xl font-bold text-red-600 christmas-font px-2 leading-tight"></span>
+                    </div>
+                </div>
+
+                <!-- Controls Principals -->
+                <div class="host-controls flex flex-col gap-4 items-center mb-8">
+                    <button onclick="drawBall()" id="draw-btn" class="w-full max-w-xs bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold py-4 px-8 rounded-2xl shadow-xl text-2xl transition transform active:scale-95 border-b-4 border-red-900 flex items-center justify-center gap-3">
+                        <span class="text-3xl">🎲</span> Girar Bombo
+                    </button>
+
+                    <!-- Controls Auto -->
+                    <div class="flex items-center gap-3 bg-gray-100 p-2 rounded-lg">
+                        <span class="text-sm font-bold text-gray-600">Mode Auto:</span>
+                        <div class="relative inline-block w-12 h-6 align-middle select-none transition duration-200 ease-in">
+                            <input type="checkbox" name="toggle" id="auto-toggle" aria-label="Mode automàtic" onchange="toggleAutoMode()" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer border-gray-300"/>
+                            <label for="auto-toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                        </div>
+                        <span id="auto-status" class="text-xs text-gray-500 font-mono">OFF</span>
+                    </div>
+                </div>
+
+                <!-- Historial -->
+                <div class="host-history bg-green-50 rounded-xl p-4 border border-green-200">
+                    <div class="flex justify-between items-end mb-2 border-b border-green-200 pb-1">
+                        <h3 class="text-sm font-bold text-green-800 uppercase tracking-wide">Últimes Boles (<span id="drawn-count">0</span>)</h3>
+                        <button onclick="resetGame()" class="text-xs text-red-500 hover:underline">Reiniciar Partida</button>
+                    </div>
+                    <div id="history-container" class="flex flex-wrap gap-2 justify-center max-h-32 overflow-y-auto">
+                        <!-- Historial aquí -->
+                    </div>
                 </div>
             </div>
 
-            <!-- Historial -->
-            <div class="bg-green-50 rounded-xl p-4 border border-green-200">
-                <div class="flex justify-between items-end mb-2 border-b border-green-200 pb-1">
-                    <h3 class="text-sm font-bold text-green-800 uppercase tracking-wide">Últimes Boles (<span id="drawn-count">0</span>)</h3>
-                    <button onclick="resetGame()" class="text-xs text-red-500 hover:underline">Reiniciar Partida</button>
-                </div>
-                <div id="history-container" class="flex flex-wrap gap-2 justify-center max-h-32 overflow-y-auto">
-                    <!-- Historial aquí -->
-                </div>
-            </div>
-            
             <div class="mt-4">
                  <button onclick="exitGame()" class="text-sm text-gray-500 hover:text-red-500 underline">Tornar al menú principal</button>
             </div>
